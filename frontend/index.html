@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f5f7fa;
+    padding: 20px;
+  }
+
+  h1 {
+    text-align: center;
+    color: #333;
+  }
+
+  h2 {
+    margin-top: 25px;
+    color: #444;
+  }
+
+  input {
+    padding: 8px;
+    margin: 5px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+  }
+
+  button {
+    padding: 8px 12px;
+    margin: 5px;
+    border: none;
+    border-radius: 6px;
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background-color: #45a049;
+  }
+
+  ul {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    list-style: none;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+
+  li {
+    padding: 5px 0;
+    border-bottom: 1px solid #eee;
+  }
+
+  li:last-child {
+    border-bottom: none;
+  }
+</style>
+  <title>Delivery App</title>
+</head>
+<body>
+
+<h1>Delivery App Demo</h1>
+
+<h2>Login</h2>
+<input id="email" placeholder="email">
+<input id="password" placeholder="password">
+<button onclick="login()">Login</button>
+
+<h2>Tiendas</h2>
+<button onclick="getStores()">Ver tiendas</button>
+<ul id="stores"></ul>
+
+<h2>Productos</h2>
+<button onclick="getProducts()">Ver productos tienda 1</button>
+<ul id="products"></ul>
+
+<h2>Crear Orden</h2>
+<button onclick="createOrder()">Crear orden</button>
+
+<h2>Repartidor</h2>
+<button onclick="getDelivery()">Ver órdenes</button>
+<button onclick="acceptOrder()">Aceptar orden</button>
+
+<script>
+const API = "http://localhost:3000/api";
+
+async function login() {
+  const res = await fetch(API + "/users/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value
+    })
+  });
+  const data = await res.json();
+  console.log(data);
+  alert("Login OK");
+}
+
+async function getStores() {
+  const res = await fetch(API + "/stores");
+  const data = await res.json();
+
+  const ul = document.getElementById("stores");
+  ul.innerHTML = "";
+  data.forEach(s => {
+    const li = document.createElement("li");
+    li.textContent = s.name;
+    ul.appendChild(li);
+  });
+}
+
+async function getProducts() {
+  const res = await fetch(API + "/products/store/1");
+  const data = await res.json();
+
+  const ul = document.getElementById("products");
+  ul.innerHTML = "";
+  data.forEach(p => {
+    const li = document.createElement("li");
+    li.textContent = p.name + " - $" + p.price;
+    ul.appendChild(li);
+  });
+}
+
+async function createOrder() {
+  const res = await fetch(API + "/orders", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      userId: 1,
+      storeId: 1,
+      total: 25000,
+      address: "Calle 123",
+      paymentMethod: "cash"
+    })
+  });
+
+  const data = await res.json();
+  console.log(data);
+  alert("Orden creada");
+}
+
+async function getDelivery() {
+  const res = await fetch(API + "/delivery");
+  const data = await res.json();
+  console.log(data);
+  alert("Mira la consola para ver las órdenes disponibles");
+}
+
+async function acceptOrder() {
+  const res = await fetch(API + "/delivery/accept", {
+    method: "PUT",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      orderId: 1,
+      deliveryUserId: 3
+    })
+  });
+
+  const data = await res.json();
+  console.log(data);
+  alert("Orden aceptada");
+}
+</script>
+
+</body>
+</html>

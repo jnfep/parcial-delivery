@@ -7,6 +7,18 @@ export const createOrder = async (userId, storeId, total, address, paymentMethod
      RETURNING *`,
     [userId, storeId, total, address, paymentMethod]
   );
-
   return result.rows[0];
+};
+
+export const getAllOrders = async () => {
+  const result = await pool.query("SELECT * FROM orders ORDER BY created_at DESC");
+  return result.rows;
+};
+
+export const getOrdersByUserId = async (userId) => {
+  const result = await pool.query(
+    "SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC",
+    [userId]
+  );
+  return result.rows;
 };
